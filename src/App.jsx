@@ -18,6 +18,7 @@ import PayBook from './pages/Reports/Inventory/Sales/PayBook'
 import SalesStatement from './pages/Reports/Inventory/Sales/SalesStatement'
 import SalesSummary from './pages/Reports/Inventory/Sales/SalesSummary'
 import PurchaseReport from './pages/Reports/Inventory/Purchase/PurchaseReport'
+import SalesDayBook from './pages/Reports/Inventory/Sales/SalesDayBook'
 
 function App() {
 
@@ -37,6 +38,7 @@ function App() {
       <Route path="/reports/financial" element={<Financial />} />
       <Route path="/reports/inventory/sales/pay-book" element={<PayBook />} />
       <Route path="/reports/inventory/sales/sales-statement" element={<SalesStatement />} />
+      <Route path="/reports/inventory/sales/sales-daybook" element={<SalesDayBook />} />
       <Route path="/reports/inventory/sales/sales-summary" element={<SalesSummary />} />
       <Route path="/reports/inventory/purchase/purchase-report" element={<PurchaseReport />} />
     </Routes>

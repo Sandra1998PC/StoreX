@@ -172,6 +172,12 @@ function Navbar() {
                   </li>
 
                   <li>
+                    <Link className="dropdown-item submenu-item" to="/reports/inventory/sales/sales-daybook">
+                      Sales Day Book
+                    </Link>
+                  </li>
+
+                  <li>
                     <Link className="dropdown-item submenu-item" to="/reports/inventory/sales/sales-summary">
                       Sales Summary
                     </Link>

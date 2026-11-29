@@ -107,3 +107,7 @@ export const getSalesStatementAPI = async (reqBody) => {
 export const getDistinctCustomerNamesAPI = async () => {
     return await commonAPI("GET",`/sales/get-distinct-customer-names`,"");
 };
+
+export const getSalesDayBookAPI = async (reqBody) => {
+    return await commonAPI("POST",`/sales/sales-daybook`,reqBody,"");
+};

@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import Select from "react-select";
-import * as XLSX from "xlsx";
+import * as XLSX from "xlsx-js-style";
 
 function SalesStatement() {
   const [fromDate, setFromDate] = useState("");
@@ -157,6 +157,7 @@ function SalesStatement() {
   );
 
 
+
   const handleExportExcel = () => {
     try {
       if (filteredSalesData.length === 0) {
@@ -186,18 +187,16 @@ function SalesStatement() {
       // Prepare Excel data
       const excelData = filteredSalesData.map((item) => ({
         "Inv.No": item.InvoiceNumber,
-        "Inv.Date": new Date(item.InvoiceDate)
-          .toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-          })
-          .replace(/ /g, "/"),
+        "Inv.Date": new Date(item.InvoiceDate).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        }).replace(/ /g, "/"),
         "Part Name": item.CustomerName || "General Customer",
         "Net Amount": Number(item.NetAmount || 0)
       }));
 
-      // Create worksheet with heading
+      // Create worksheet
       const worksheet = XLSX.utils.aoa_to_sheet([
         [reportTitle],
         [],
@@ -205,14 +204,10 @@ function SalesStatement() {
       ]);
 
       // Add report records
-      XLSX.utils.sheet_add_json(
-        worksheet,
-        excelData,
-        {
-          origin: "A4",
-          skipHeader: true
-        }
-      );
+      XLSX.utils.sheet_add_json(worksheet, excelData, {
+        origin: "A4",
+        skipHeader: true
+      });
 
       // Add Grand Total
       const totalRow = excelData.length + 4;
@@ -220,7 +215,7 @@ function SalesStatement() {
       XLSX.utils.sheet_add_aoa(
         worksheet,
         [
-          ["", "", "Grand Total", Number(totalAmount || 0).toFixed(2)]
+          ["", "", "Grand Total", Number(totalAmount || 0)]
         ],
         { origin: `A${totalRow}` }
       );
@@ -233,12 +228,163 @@ function SalesStatement() {
         }
       ];
 
+      // Styling definitions
+      const titleStyle = {
+        font: {
+          bold: true,
+          color: { rgb: "FFFFFF" },
+          sz: 14
+        },
+        fill: {
+          patternType: "solid",
+          fgColor: { rgb: "205C37" }
+        },
+        alignment: {
+          horizontal: "center",
+          vertical: "center"
+        }
+      };
+
+      const headerStyle = {
+        font: {
+          bold: true,
+          color: { rgb: "FFFFFF" },
+          sz: 11
+        },
+        fill: {
+          patternType: "solid",
+          fgColor: { rgb: "367C50" }
+        },
+        alignment: {
+          horizontal: "center",
+          vertical: "center"
+        },
+        border: {
+          top: { style: "thin", color: { rgb: "205C37" } },
+          bottom: { style: "thin", color: { rgb: "205C37" } },
+          left: { style: "thin", color: { rgb: "FFFFFF" } },
+          right: { style: "thin", color: { rgb: "FFFFFF" } }
+        }
+      };
+
+      const totalStyle = {
+        font: {
+          bold: true,
+          color: { rgb: "205C37" },
+          sz: 11
+        },
+        fill: {
+          patternType: "solid",
+          fgColor: { rgb: "E2F0E6" }
+        },
+        alignment: {
+          vertical: "center"
+        },
+        border: {
+          top: { style: "medium", color: { rgb: "205C37" } },
+          bottom: { style: "thin", color: { rgb: "205C37" } }
+        }
+      };
+
+      const borderStyle = {
+        top: { style: "thin", color: { rgb: "D9E2DC" } },
+        bottom: { style: "thin", color: { rgb: "D9E2DC" } },
+        left: { style: "thin", color: { rgb: "D9E2DC" } },
+        right: { style: "thin", color: { rgb: "D9E2DC" } }
+      };
+
+      // Apply styles to a complete row
+      const applyRowStyle = (rowIndex, style) => {
+        for (let col = 0; col < 4; col++) {
+          const address = XLSX.utils.encode_cell({
+            r: rowIndex,
+            c: col
+          });
+
+          if (!worksheet[address]) {
+            worksheet[address] = {
+              t: "s",
+              v: ""
+            };
+          }
+
+          worksheet[address].s = style;
+        }
+      };
+
+      // Apply title styling
+      applyRowStyle(0, titleStyle);
+
+      // Apply table header styling (Excel row 3)
+      applyRowStyle(2, headerStyle);
+
+      // Apply styles to data rows
+      for (let i = 0; i < excelData.length; i++) {
+        const rowIndex = i + 3;
+
+        for (let col = 0; col < 4; col++) {
+          const address = XLSX.utils.encode_cell({
+            r: rowIndex,
+            c: col
+          });
+
+          if (worksheet[address]) {
+            worksheet[address].s = {
+              border: borderStyle,
+              alignment: {
+                vertical: "center",
+                horizontal: col === 3 ? "right" : "left"
+              }
+            };
+          }
+        }
+
+        // Net Amount - minimum 2 decimal places
+        const amountCell = XLSX.utils.encode_cell({
+          r: rowIndex,
+          c: 3
+        });
+
+        if (worksheet[amountCell]) {
+          worksheet[amountCell].z = "0.00";
+        }
+      }
+
+      // Apply Grand Total styling
+      const totalRowIndex = totalRow - 1;
+
+      applyRowStyle(totalRowIndex, totalStyle);
+
+      // Format Grand Total amount
+      const totalAmountCell = XLSX.utils.encode_cell({
+        r: totalRowIndex,
+        c: 3
+      });
+
+      worksheet[totalAmountCell].z = "0.00";
+      worksheet[totalAmountCell].s = {
+        ...totalStyle,
+        alignment: {
+          horizontal: "right",
+          vertical: "center"
+        }
+      };
+
       // Set column widths
       worksheet["!cols"] = [
         { wch: 18 },
         { wch: 18 },
         { wch: 30 },
         { wch: 18 }
+      ];
+
+      // Set row heights
+      worksheet["!rows"] = [
+        { hpt: 30 }, // Report title
+        { hpt: 8 },  // Blank row
+        { hpt: 24 }, // Table header
+        ...excelData.map(() => ({ hpt: 21 })),
+        { hpt: 25 }  // Grand Total
       ];
 
       // Create workbook
@@ -263,6 +409,7 @@ function SalesStatement() {
       toast.error("Failed to export Excel");
     }
   };
+
 
 
   return (
@@ -408,218 +555,225 @@ function SalesStatement() {
           {/* Report */}
           <div className="sales-statement-card mt-4">
 
-            <div className="sales-statement-report-heading">
-              <div>
-                <h5>Sales Statement</h5>
-                <p>Invoice-wise sales details</p>
+            {salesData.length === 0 ? (
+
+              // Empty State - No Report Generated
+              <div className="text-center py-5">
+                <i className="bi bi-receipt empty-icon"></i>
+
+                <p className="mt-2 mb-0">
+                  No sales records found
+                </p>
+
+                <small>
+                  Select the date range and generate a report
+                </small>
               </div>
 
-              <div className="report-buttons">
-                <button className="btn-export" onClick={handleExportExcel}>
-                  <i className="bi bi-file-earmark-excel me-1"></i>
-                  Excel
-                </button>
-                {/* <button className="btn-print">
-                  <i className="bi bi-printer me-1"></i>
-                  Print
-                </button> */}
-              </div>
-            </div>
+            ) : (
 
-            <div className="search-div">
+              // Report Content - Show Only When Data Exists
+              <>
+                <div className="sales-statement-report-heading">
+                  <div>
+                    <h5>Sales Statement</h5>
+                    <p>Invoice-wise sales details</p>
+                  </div>
 
-              {/* Search */}
-              <div className="sales-report-search">
-                <div className="search-input-wrapper">
-                  <i className="bi bi-search"></i>
-
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Search invoice number or customer name..."
-                    value={reportSearch}
-                    onChange={(e) => {
-                      setReportSearch(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                  />
-
-                  {reportSearch && (
-                    <button
-                      type="button"
-                      className="clear-search"
-                      onClick={() => setReportSearch("")}
-                    >
-                      <i className="bi bi-x-circle"></i>
+                  <div className="report-buttons">
+                    <button className="btn-export" onClick={handleExportExcel}>
+                      <i className="bi bi-file-earmark-excel me-1"></i>
+                      Export Excel
                     </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Summary */}
-              <div className="sales-summary">
-
-                <div className="summary-box">
-                  <span>Total Invoices</span>
-                  <h4>{filteredSalesData.length}</h4>
+                  </div>
                 </div>
 
-                <div className="summary-box">
-                  <span>Total Net Amount</span>
-                  <h4>
-                    ₹ {totalAmount.toLocaleString("en-IN", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })}
-                  </h4>
-                </div>
+                <div className="search-div">
 
-              </div>
-            </div>
+                  <div className="sales-report-search">
+                    <div className="search-input-wrapper">
+                      <i className="bi bi-search"></i>
 
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Search invoice number or customer name..."
+                        value={reportSearch}
+                        onChange={(e) => {
+                          setReportSearch(e.target.value);
+                          setCurrentPage(1);
+                        }}
+                      />
 
-            <div className="table-responsive">
-              <table className="table sales-statement-table">
-                <thead>
-                  <tr>
-                    <th>Inv.No</th>
-                    <th>Inv.Date</th>
-                    <th>Part Name</th>
-                    <th className="text-end">Net Amount</th>
-                  </tr>
-                </thead>
+                      {reportSearch && (
+                        <button
+                          type="button"
+                          className="clear-search"
+                          onClick={() => setReportSearch("")}
+                        >
+                          <i className="bi bi-x-circle"></i>
+                        </button>
+                      )}
+                    </div>
+                  </div>
 
-                <tbody>
-                  {currentRecords.length > 0 ? (
-                    currentRecords.map((item, index) => (
-                      <tr key={item._id || index}>
-                        <td>{item.InvoiceNumber}</td>
+                  <div className="sales-summary">
+                    <div className="summary-box">
+                      <span>Total Invoices</span>
+                      <h4>{filteredSalesData.length}</h4>
+                    </div>
 
-                        <td>
-                          {new Date(item.InvoiceDate)
-                            .toLocaleDateString("en-GB", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric"
-                            })
-                            .replace(/ /g, "/")}
-                        </td>
-
-                        <td>
-                          {item.CustomerName || "General Customer"}
-                        </td>
-
-                        <td className="text-end">
-                          {Number(item.NetAmount).toLocaleString("en-IN", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                          })}
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan="4" className="text-center py-5">
-                        <i className="bi bi-receipt empty-icon"></i>
-
-                        <p className="mt-2 mb-0">
-                          {reportSearch
-                            ? "No matching sales records found"
-                            : "No sales records found"}
-                        </p>
-
-                        <small>
-                          {reportSearch
-                            ? "Try searching with another invoice number or customer name"
-                            : "Select the date range and generate a report"}
-                        </small>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-
-                {filteredSalesData.length > 0 && (
-                  <tfoot>
-                    <tr>
-                      <th colSpan="3" className="text-end">
-                        Grand Total
-                      </th>
-                      <th className="text-end">
+                    <div className="summary-box">
+                      <span>Total Net Amount</span>
+                      <h4>
                         ₹ {totalAmount.toLocaleString("en-IN", {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2
                         })}
-                      </th>
-                    </tr>
-                  </tfoot>
-                )}
-              </table>
-
-              {/* Pagination */}
-              {filteredSalesData.length > 0 && (
-                <div className="sales-pagination">
-
-                  <div className="pagination-info">
-                    Showing{" "}
-                    <strong>{indexOfFirstRecord + 1}</strong>
-                    {" "}to{" "}
-                    <strong>
-                      {Math.min(indexOfLastRecord, filteredSalesData.length)}
-                    </strong>
-                    {" "}of{" "}
-                    <strong>{filteredSalesData.length}</strong> records
-                  </div>
-
-                  <div className="pagination-controls">
-
-                    <select
-                      className="form-select page-size-select"
-                      value={recordsPerPage}
-                      onChange={(e) => {
-                        setRecordsPerPage(Number(e.target.value));
-                        setCurrentPage(1);
-                      }}
-                    >
-                      <option value={5}>5</option>
-                      <option value={10}>10</option>
-                      <option value={20}>20</option>
-                      <option value={50}>50</option>
-                    </select>
-
-                    <button
-                      className="pagination-btn"
-                      disabled={currentPage === 1}
-                      onClick={() => setCurrentPage(prev => prev - 1)}
-                    >
-                      <i className="bi bi-chevron-left"></i>
-                    </button>
-
-                    {Array.from(
-                      { length: totalPages },
-                      (_, index) => index + 1
-                    ).map((page) => (
-                      <button
-                        key={page}
-                        className={`pagination-btn ${currentPage === page ? "active" : ""
-                          }`}
-                        onClick={() => setCurrentPage(page)}
-                      >
-                        {page}
-                      </button>
-                    ))}
-
-                    <button
-                      className="pagination-btn"
-                      disabled={currentPage === totalPages}
-                      onClick={() => setCurrentPage(prev => prev + 1)}
-                    >
-                      <i className="bi bi-chevron-right"></i>
-                    </button>
-
+                      </h4>
+                    </div>
                   </div>
                 </div>
-              )}
-            </div>
+
+                <div className="table-responsive">
+                  <table className="table sales-statement-table">
+                    <thead>
+                      <tr>
+                        <th>Inv.No</th>
+                        <th>Inv.Date</th>
+                        <th>Part Name</th>
+                        <th className="text-end">Net Amount</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {currentRecords.length > 0 ? (
+                        currentRecords.map((item, index) => (
+                          <tr key={item._id || index}>
+                            <td>{item.InvoiceNumber}</td>
+
+                            <td>
+                              {new Date(item.InvoiceDate)
+                                .toLocaleDateString("en-GB", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric"
+                                })
+                                .replace(/ /g, "/")}
+                            </td>
+
+                            <td>
+                              {item.CustomerName || "General Customer"}
+                            </td>
+
+                            <td className="text-end">
+                              {Number(item.NetAmount).toLocaleString("en-IN", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                              })}
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan="4" className="text-center py-5">
+                            <i className="bi bi-receipt empty-icon"></i>
+
+                            <p className="mt-2 mb-0">
+                              No matching sales records found
+                            </p>
+
+                            <small>
+                              Try searching with another invoice number or customer name
+                            </small>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+
+                    {filteredSalesData.length > 0 && (
+                      <tfoot>
+                        <tr>
+                          <th colSpan="3" className="text-end">
+                            Grand Total
+                          </th>
+                          <th className="text-end">
+                            ₹ {totalAmount.toLocaleString("en-IN", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </th>
+                        </tr>
+                      </tfoot>
+                    )}
+                  </table>
+
+                  {filteredSalesData.length > 0 && (
+                    <div className="sales-pagination">
+
+                      <div className="pagination-info">
+                        Showing{" "}
+                        <strong>{indexOfFirstRecord + 1}</strong>
+                        {" "}to{" "}
+                        <strong>
+                          {Math.min(indexOfLastRecord, filteredSalesData.length)}
+                        </strong>
+                        {" "}of{" "}
+                        <strong>{filteredSalesData.length}</strong> records
+                      </div>
+
+                      <div className="pagination-controls">
+
+                        <select
+                          className="form-select page-size-select"
+                          value={recordsPerPage}
+                          onChange={(e) => {
+                            setRecordsPerPage(Number(e.target.value));
+                            setCurrentPage(1);
+                          }}
+                        >
+                          <option value={5}>5</option>
+                          <option value={10}>10</option>
+                          <option value={20}>20</option>
+                          <option value={50}>50</option>
+                        </select>
+
+                        <button
+                          className="pagination-btn"
+                          disabled={currentPage === 1}
+                          onClick={() => setCurrentPage(prev => prev - 1)}
+                        >
+                          <i className="bi bi-chevron-left"></i>
+                        </button>
+
+                        {Array.from(
+                          { length: totalPages },
+                          (_, index) => index + 1
+                        ).map((page) => (
+                          <button
+                            key={page}
+                            className={`pagination-btn ${currentPage === page ? "active" : ""
+                              }`}
+                            onClick={() => setCurrentPage(page)}
+                          >
+                            {page}
+                          </button>
+                        ))}
+
+                        <button
+                          className="pagination-btn"
+                          disabled={currentPage === totalPages}
+                          onClick={() => setCurrentPage(prev => prev + 1)}
+                        >
+                          <i className="bi bi-chevron-right"></i>
+                        </button>
+
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
 
           </div>
 
