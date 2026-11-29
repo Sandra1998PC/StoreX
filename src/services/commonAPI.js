@@ -1,19 +1,28 @@
+
 import axiosInstance from "./axiosInstance";
 
-const commonAPI = async (httpMethod, url, reqBody, reqHeader) => {
+const commonAPI = async (
+    httpMethod,
+    url,
+    reqBody = {},
+    reqHeader = {},
+    reqParams = {}
+) => {
 
     const reqConfig = {
         method: httpMethod,
         url,
         data: reqBody,
-        headers : reqHeader
-    }
-    try {
-        const response = await axiosInstance(reqConfig)
-        return response
-    } catch (error) {
-        throw error
-    }
-}
+        headers: reqHeader,
+        params: reqParams
+    };
 
-export default commonAPI
+    try {
+        const response = await axiosInstance(reqConfig);
+        return response;
+    } catch (error) {
+        throw error;
+    }
+};
+
+export default commonAPI;

@@ -99,3 +99,11 @@ export const updateSalesAPI = async (id, reqBody) => {
 export const getDistinctUnitsAPI = async () => {
     return await commonAPI("GET",`/master/get-distinct-units`,"");
 };
+
+export const getSalesStatementAPI = async (reqBody) => {
+    return await commonAPI("GET",`/sales/sales-statement`,{},{},reqBody);
+};
+
+export const getDistinctCustomerNamesAPI = async () => {
+    return await commonAPI("GET",`/sales/get-distinct-customer-names`,"");
+};
