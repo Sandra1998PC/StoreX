@@ -383,14 +383,7 @@ const Sales = () => {
     const selectedProductData = products.filter((item) => item._id === selectedProduct)
     console.log("selectedProductData", selectedProductData);
 
-    const enteredQty = Number(e.target.value);
-
-    if (enteredQty <= selectedProductData[0].unit) {
-      setQuantity(enteredQty);
-    } else {
-      toast.error(`Only ${selectedProductData[0].unit} items are available in stock`);
-      setQuantity(selectedProductData[0].unit);
-    }
+    setQuantity(e.target.value);
   };
 
   const getSalesDetails = async (invoiceNumber) => {
