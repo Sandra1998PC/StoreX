@@ -111,3 +111,7 @@ export const getDistinctCustomerNamesAPI = async () => {
 export const getSalesDayBookAPI = async (reqBody) => {
     return await commonAPI("POST",`/sales/sales-daybook`,reqBody,"");
 };
+
+export const getDashboardOverviewAPI = async (fromDate,toDate,reqHeader) => {
+    return await commonAPI("GET",`/overview?fromDate=${fromDate}&toDate=${toDate}`,"",reqHeader);
+};

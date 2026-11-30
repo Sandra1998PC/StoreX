@@ -1,0 +1,233 @@
+
+/* Dashboard Main Container */
+.dashboard-container {
+    padding: 20px;
+    min-height: 100vh;
+    background-color: #f5f8f6;
+}
+
+/* Dashboard Heading */
+.dashboard-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dashboard-heading h3 {
+    color: #164b35;
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.dashboard-heading p {
+    color: #78877e;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+/* Dashboard Filter Card */
+.dashboard-filter-card {
+    border: 1px solid #dce9e1;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(22, 75, 53, 0.05);
+}
+
+.dashboard-filter-card .form-label {
+    color: #315c46;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dashboard-filter-card .form-control {
+    border: 1px solid #d5e2d9;
+    border-radius: 6px;
+    font-size: 14px;
+    padding: 9px 12px;
+}
+
+.dashboard-filter-card .form-control:focus {
+    border-color: #28734e;
+    box-shadow: 0 0 0 0.15rem rgba(40, 115, 78, 0.15);
+}
+
+.dashboard-filter-card .btn-success {
+    background-color: #1d6343;
+    border-color: #1d6343;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 18px;
+}
+
+.dashboard-filter-card .btn-success:hover {
+    background-color: #164b35;
+    border-color: #164b35;
+}
+
+/* Dashboard Summary Cards */
+.dashboard-summary-card {
+    height: 100%;
+    border: none;
+    border-left: 4px solid #28734e;
+    border-radius: 9px;
+    box-shadow: 0 3px 12px rgba(22, 75, 53, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 16px rgba(22, 75, 53, 0.13);
+}
+
+.dashboard-summary-card .card-body {
+    padding: 22px;
+}
+
+.dashboard-summary-card h6 {
+    color: #718078;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.dashboard-summary-card h3 {
+    color: #164b35;
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+/* Dashboard Content Cards */
+.dashboard-container > .card {
+    border: 1px solid #e0e9e3;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(22, 75, 53, 0.05);
+}
+
+.dashboard-container > .card .card-body {
+    padding: 22px;
+}
+
+.dashboard-container .card-body > h5 {
+    color: #164b35;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+/* Dashboard Tables */
+.dashboard-container .table {
+    margin-bottom: 0;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.dashboard-container .table thead th {
+    background-color: #eaf2ed;
+    color: #28563f;
+    font-weight: 700;
+    border-bottom: 1px solid #d5e3da;
+    padding: 12px;
+    white-space: nowrap;
+}
+
+.dashboard-container .table tbody td {
+    color: #46564c;
+    padding: 11px 12px;
+    border-color: #edf1ee;
+}
+
+.dashboard-container .table-hover tbody tr:hover {
+    background-color: #f4f8f5;
+}
+
+/* Loading Spinner */
+.dashboard-container .spinner-border {
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+/* Error Alert */
+.dashboard-container .alert-danger {
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 12px;
+    }
+
+    .dashboard-heading h3 {
+        font-size: 21px;
+    }
+
+    .dashboard-summary-card h3 {
+        font-size: 23px;
+    }
+
+    .dashboard-container > .card .card-body {
+        padding: 15px;
+    }
+
+    .dashboard-filter-card .btn-success {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-summary-card .card-body {
+        padding: 17px;
+    }
+
+    .dashboard-summary-card h3 {
+        font-size: 21px;
+    }
+
+    .dashboard-container .table {
+        min-width: 550px;
+    }
+}
+
+
+/* Summary Card Icon */
+.dashboard-summary-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #eaf3ed;
+    color: #28734e;
+    border-radius: 10px;
+    font-size: 23px;
+}
+
+
+/* Dashboard Content Card */
+.dashboard-content-card {
+    border: 1px solid #e0e9e3;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(22, 75, 53, 0.05);
+}
+
+.dashboard-section-heading h5 {
+    color: #164b35;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.dashboard-section-heading p {
+    color: #87948c;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* Sales Chart */
+.dashboard-chart-container {
+    width: 100%;
+    min-height: 320px;
+}

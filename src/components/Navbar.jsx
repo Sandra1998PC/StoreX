@@ -4,21 +4,21 @@ import { useNavigate, Link } from 'react-router-dom';
 import './Navbar.css'
 
 function Navbar() {
-    const [userData, setUserData] = useState(null);
-    const navigate = useNavigate();
-    useEffect(() => {
-        const data = JSON.parse(sessionStorage.getItem("data"));
-        console.log("data from sessionStorage:", data);
-        if (!data) {
-            navigate("/");
-        }
-        else {
-            setUserData(data);
-        }
-    }, []);
+  const [userData, setUserData] = useState(null);
+  const navigate = useNavigate();
+  useEffect(() => {
+    const data = JSON.parse(sessionStorage.getItem("data"));
+    console.log("data from sessionStorage:", data);
+    if (!data) {
+      navigate("/");
+    }
+    else {
+      setUserData(data);
+    }
+  }, []);
   return (
     <div>
-        {/* Navbar */}
+      {/* Navbar */}
       <nav className="navbar navbar-expand-lg storex-navbar">
         <div className="container-fluid px-4">
 
@@ -47,6 +47,16 @@ function Navbar() {
             id="storexNavbar"
           >
             <ul className="navbar-nav mx-auto">
+
+              <li className="nav-item dropdown">
+                <Link
+                  className="nav-link"
+                  to="/dashboard"
+                  role="button"
+                >
+                  Dashboard
+                </Link>
+              </li>
 
               {/* Masters */}
               <li className="nav-item dropdown">

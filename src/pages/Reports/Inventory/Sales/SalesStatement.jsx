@@ -439,14 +439,21 @@ function SalesStatement() {
             <form onSubmit={handleGenerateReport}>
               <div className="row g-3">
 
+
                 <div className="col-md-2">
                   <label>From Date <span>*</span></label>
+
                   <DatePicker
                     selected={fromDate ? new Date(fromDate + "T00:00:00") : null}
                     onChange={(date) =>
                       setFromDate(date ? date.toLocaleDateString("en-CA") : "")
                     }
                     dateFormat="dd/MMM/yyyy"
+                    showMonthDropdown
+                    showYearDropdown
+                    dropdownMode="select"
+                    yearDropdownItemNumber={15}
+                    scrollableYearDropdown
                     maxDate={
                       toDate
                         ? new Date(Math.min(new Date(toDate + "T00:00:00"), new Date()))
@@ -460,12 +467,18 @@ function SalesStatement() {
 
                 <div className="col-md-2">
                   <label>To Date <span>*</span></label>
+
                   <DatePicker
                     selected={toDate ? new Date(toDate + "T00:00:00") : null}
                     onChange={(date) =>
                       setToDate(date ? date.toLocaleDateString("en-CA") : "")
                     }
                     dateFormat="dd/MMM/yyyy"
+                    showMonthDropdown
+                    showYearDropdown
+                    dropdownMode="select"
+                    yearDropdownItemNumber={15}
+                    scrollableYearDropdown
                     minDate={fromDate ? new Date(fromDate + "T00:00:00") : null}
                     maxDate={new Date()}
                     placeholderText="DD/MMM/YYYY"
@@ -474,7 +487,8 @@ function SalesStatement() {
                   />
                 </div>
 
-                <div className="col-md-3">
+
+                {/* <div className="col-md-3">
                   <label>Inventory No.</label>
 
                   <Select
@@ -517,7 +531,7 @@ function SalesStatement() {
                     classNamePrefix="customer-select"
                     noOptionsMessage={() => "No customer found"}
                   />
-                </div>
+                </div> */}
 
               </div>
 

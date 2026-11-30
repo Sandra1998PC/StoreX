@@ -482,6 +482,7 @@ const SalesDayBook = () => {
 
               <div className="row align-items-end">
 
+
                 <div className="col-md-3 mb-3">
                   <label>From Date <span>*</span></label>
                   <DatePicker
@@ -490,6 +491,11 @@ const SalesDayBook = () => {
                       setFromDate(date ? date.toLocaleDateString("en-CA") : "")
                     }
                     dateFormat="dd/MMM/yyyy"
+                    showMonthDropdown
+                    showYearDropdown
+                    dropdownMode="select"
+                    yearDropdownItemNumber={15}
+                    scrollableYearDropdown
                     maxDate={toDate ? new Date(`${toDate}T00:00:00`) : new Date()}
                     placeholderText="DD/MMM/YYYY"
                     className="form-control"
@@ -505,6 +511,11 @@ const SalesDayBook = () => {
                       setToDate(date ? date.toLocaleDateString("en-CA") : "")
                     }
                     dateFormat="dd/MMM/yyyy"
+                    showMonthDropdown
+                    showYearDropdown
+                    dropdownMode="select"
+                    yearDropdownItemNumber={15}
+                    scrollableYearDropdown
                     minDate={fromDate ? new Date(`${fromDate}T00:00:00`) : undefined}
                     maxDate={new Date()}
                     placeholderText="DD/MMM/YYYY"
@@ -512,6 +523,7 @@ const SalesDayBook = () => {
                     required
                   />
                 </div>
+
 
                 <div className="col-md-6 mb-3 d-flex align-items-center justify-content-center">
                   <div className="sales-daybook-filter-actions">

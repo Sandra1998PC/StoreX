@@ -19,6 +19,7 @@ import SalesStatement from './pages/Reports/Inventory/Sales/SalesStatement'
 import SalesSummary from './pages/Reports/Inventory/Sales/SalesSummary'
 import PurchaseReport from './pages/Reports/Inventory/Purchase/PurchaseReport'
 import SalesDayBook from './pages/Reports/Inventory/Sales/SalesDayBook'
+import Dashboard from './pages/Dashboard/Dashboard'
 
 function App() {
 
@@ -41,6 +42,7 @@ function App() {
       <Route path="/reports/inventory/sales/sales-daybook" element={<SalesDayBook />} />
       <Route path="/reports/inventory/sales/sales-summary" element={<SalesSummary />} />
       <Route path="/reports/inventory/purchase/purchase-report" element={<PurchaseReport />} />
+      <Route path="/dashboard" element={<Dashboard />} />
     </Routes>
     <ToastContainer
         position="top-center"
