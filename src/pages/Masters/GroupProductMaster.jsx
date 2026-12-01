@@ -6,6 +6,7 @@ import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import { addProductGroupAPI, deleteProductGroupAPI, getProductGroupAPI, updateProductGroupAPI } from "../../services/allAPIs";
 import Swal from "sweetalert2";
+import StoreXLoader from "../../components/StoreXLoader";
 
 const GroupProductMaster = () => {
     const [groups, setGroups] = useState([]);
@@ -16,9 +17,11 @@ const GroupProductMaster = () => {
     const [userData, setUserData] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [showGroupModal, setShowGroupModal] = useState(false);
+    const [loader,setLoader] = useState(false)
 
     const fetchGroups = async () => {
         try {
+            setLoader(true)
             const response = await getProductGroupAPI();
             const groupsData = response.data.data || [];
             console.log("Fetched product groups:", groupsData);
@@ -28,6 +31,9 @@ const GroupProductMaster = () => {
 
         } catch (error) {
             toast.error("Failed to fetch product groups");
+        }
+        finally{
+            setLoader(false)
         }
     };
 
@@ -72,6 +78,7 @@ const GroupProductMaster = () => {
             return;
         }
 
+        setLoader(true)
         if (editId !== null) {
             const updateGroupResponse = await updateProductGroupAPI({ groupName: trimmedName }, editId);
             if (updateGroupResponse.status === 200) {
@@ -102,7 +109,7 @@ const GroupProductMaster = () => {
             }
 
         }
-
+        setLoader(false)
         setShowGroupModal(false);
         handleCancel();
     };
@@ -127,6 +134,7 @@ const GroupProductMaster = () => {
             cancelButtonText: "Cancel",
         });
         try {
+            setLoader(true)
             if (confirmDelete.isConfirmed) {
                 const deleteGroupResponse = await deleteProductGroupAPI(id);
                 if (deleteGroupResponse.status === 200) {
@@ -151,6 +159,9 @@ const GroupProductMaster = () => {
                 "Something went wrong while deleting the group";
 
             toast.error(errorMessage);
+        }
+        finally{
+            setLoader(false)
         }
     };
 
@@ -182,6 +193,7 @@ const GroupProductMaster = () => {
 
     return (
         <>
+        {loader && (<StoreXLoader/>)}
             <Navbar />
             <div className="group-master-page">
 

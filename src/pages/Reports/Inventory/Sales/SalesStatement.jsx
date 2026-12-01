@@ -8,6 +8,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import Select from "react-select";
 import * as XLSX from "xlsx-js-style";
+import StoreXLoader from '../../../../components/StoreXLoader';
 
 function SalesStatement() {
   const [fromDate, setFromDate] = useState("");
@@ -21,6 +22,7 @@ function SalesStatement() {
   const [invoiceNumbers, setInvoiceNumbers] = useState([]);
   const [reportSearch, setReportSearch] = useState("");
   const [customerNames, setCustomerNames] = useState([]);
+  const [loader,setLoader] = useState(false)
 
   const getCustomerNames = async () => {
     try {
@@ -73,7 +75,7 @@ function SalesStatement() {
     }
 
     try {
-      setLoading(true);
+      setLoader(true);
 
       const reqBody = {
         fromDate,
@@ -108,7 +110,7 @@ function SalesStatement() {
       );
 
     } finally {
-      setLoading(false);
+      setLoader(false);
     }
     setCurrentPage(1)
   };
@@ -414,6 +416,7 @@ function SalesStatement() {
 
   return (
     <>
+    {loader && (<StoreXLoader/>)}
       <Navbar />
       <div>
         <div className="sales-statement-container">

@@ -5,6 +5,7 @@ import "./TaxMaster.css";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import { addTaxAPI, deleteTaxAPI, getTaxAPI, updateTaxAPI } from "../../services/allAPIs";
+import StoreXLoader from "../../components/StoreXLoader";
 
 const TaxMaster = () => {
   const [taxes, setTaxes] = useState([]);
@@ -17,14 +18,19 @@ const TaxMaster = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const recordsPerPage = 5;
   const [showTaxModal, setShowTaxModal] = useState(false);
+  const [loader,setLoader] = useState(false)
 
   const getAllTaxes = async () => {
     try {
+      setLoader(true)
       const response = await getTaxAPI();
       console.log("Fetched Taxes:", response.data);
       setTaxes(response.data.data);
     } catch (error) {
       console.error("Error fetching taxes:", error);
+    }
+    finally{
+      setLoader(false)
     }
   };
 
@@ -78,6 +84,7 @@ const TaxMaster = () => {
     if (editId !== null) {
       try {
         console.log("Edited id", editId);
+        setLoader(true)
         const updatedTaxResponse = await updateTaxAPI(
           {
             taxName: trimmedName,
@@ -95,6 +102,9 @@ const TaxMaster = () => {
         console.error("Error updating tax:", error);
         toast.error("Error updating tax");
       }
+      finally{
+        setLoader(false)
+      }
     } else {
       const newTax = {
         taxId: nextTaxId,
@@ -105,6 +115,7 @@ const TaxMaster = () => {
       };
 
       try {
+        setLoader(true)
         const addedTaxResponse = await addTaxAPI(newTax);
         if (addedTaxResponse.status === 201) {
           toast.success("Tax added successfully");
@@ -121,6 +132,9 @@ const TaxMaster = () => {
           error.response?.data?.error || "Error adding tax"
         );
         toast.error("Error adding tax");
+      }
+      finally{
+        setLoader(false)
       }
     }
 
@@ -154,6 +168,7 @@ const TaxMaster = () => {
 
   const handleDelete = async (id) => {
     try {
+      setLoader(true)
       const deleteResponse = await deleteTaxAPI(id);
       if (deleteResponse.status === 200) {
         toast.success("Tax deleted successfully");
@@ -162,6 +177,9 @@ const TaxMaster = () => {
     } catch (error) {
       console.error("Error deleting tax:", error);
       toast.error("Error deleting tax");
+    }
+    finally{
+      setLoader(false)
     }
   };
 
@@ -187,9 +205,9 @@ const TaxMaster = () => {
 
   return (
     <>
+    {loader && <StoreXLoader/>}
       <Navbar />
       <div className="tax-master-page">
-
         <div className="tax-page-heading">
           <div>
             <h3>Tax Master</h3>

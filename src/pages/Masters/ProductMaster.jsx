@@ -15,6 +15,7 @@ import "./ProductMaster.css";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import axiosInstance from "../../services/axiosInstance";
+import StoreXLoader from "../../components/StoreXLoader";
 
 const ProductMaster = () => {
   const [products, setProducts] = useState([]);
@@ -50,6 +51,7 @@ const ProductMaster = () => {
   const [imagePreview, setImagePreview] = useState("");
 
   const [units, setUnits] = useState([]);
+  const [loader,setLoader] = useState(false)
 
   const getDistinctUnits = async () => {
     try {
@@ -65,10 +67,6 @@ const ProductMaster = () => {
     console.log("Units : ", units)
   };
 
-  useEffect(() => {
-    getDistinctUnits();
-  }, []);
-
   const filteredUnits = units.filter((u) =>
     u.toLowerCase().includes(unitSearch.toLowerCase())
   );
@@ -82,12 +80,6 @@ const ProductMaster = () => {
       console.error("Error fetching products:", error);
     }
   };
-
-  useEffect(() => {
-    const data = JSON.parse(sessionStorage.getItem("data"));
-    setUserData(data);
-    getAllProducts();
-  }, []);
 
   // -----------------------------
   // Generate Product Code
@@ -143,9 +135,14 @@ const ProductMaster = () => {
   // Load data on component mount
   // -----------------------------
   useEffect(() => {
+    setLoader(true)
+    const data = JSON.parse(sessionStorage.getItem("data"));
+    setUserData(data);
     getAllProducts();
+    getDistinctUnits();
     getAllGroups();
     getAllTaxes();
+    setLoader(false)
   }, []);
 
   // -----------------------------
@@ -306,7 +303,7 @@ const ProductMaster = () => {
     if (editId) {
 
       try {
-
+        setLoader(true)
         const updatedResponse = await updateProductAPI(
           formData,
           editId
@@ -335,6 +332,9 @@ const ProductMaster = () => {
         );
 
       }
+      finally{
+        setLoader(false)
+      }
 
     }
 
@@ -344,7 +344,7 @@ const ProductMaster = () => {
     else {
 
       try {
-
+        setLoader(true)
         const addedResponse = await addProductAPI(formData);
 
         if (addedResponse.status === 201) {
@@ -371,6 +371,9 @@ const ProductMaster = () => {
           "Error adding product"
         );
 
+      }
+      finally{
+        setLoader(false)
       }
 
     }
@@ -434,6 +437,7 @@ const ProductMaster = () => {
 
     if (result.isConfirmed) {
       try {
+        setLoader(true)
         const response = await deleteProductAPI(id);
 
         if (response.status === 200) {
@@ -455,6 +459,9 @@ const ProductMaster = () => {
           error.response?.data?.error ||
           "Error deleting product"
         );
+      }
+      finally{
+        setLoader(false)
       }
     }
   };
@@ -537,6 +544,7 @@ const ProductMaster = () => {
   // -----------------------------
   return (
     <>
+    {loader && (<StoreXLoader/>)}
       <Navbar />
       <div className="product-master-container">
 

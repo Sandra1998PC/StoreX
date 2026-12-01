@@ -8,6 +8,7 @@ import Footer from "../../components/Footer";
 import SalesOverviewChart from "./SalesOverviewChart";
 import RecentSales from "./RecentSales";
 import TopSellingProducts from "./TopSellingProducts";
+import StoreXLoader from "../../components/StoreXLoader";
 
 const getFinancialYearDates = () => {
     const today = new Date();
@@ -137,6 +138,7 @@ const Dashboard = ({ reqHeader = {} }) => {
 
     return (
         <div>
+            {loading && ( <StoreXLoader/>)}
             <Navbar />
             <div className="dashboard-container">
 

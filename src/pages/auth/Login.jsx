@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 import { loginAPI } from "../../services/allAPIs";
 import { toast } from "react-toastify";
+import StoreXLoader from "../../components/StoreXLoader";
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -15,6 +16,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const navigate = useNavigate();
+  const [loader,setLoader] = useState(false)
 
   // Handle input changes
   const handleChange = (e) => {
@@ -68,6 +70,7 @@ const Login = () => {
       });
 
       try{
+        setLoader(true)
         const response = await loginAPI({
           email: formData.email,
           password: formData.password,
@@ -87,12 +90,15 @@ const Login = () => {
         console.log(error);
         toast.error("Login failed. Please try again.");
       }
+      finally{
+        setLoader(false)
+      }
     }
   };
 
   return (
     <div className="login-container">
-
+      {loader && (<StoreXLoader/>)}
       {/* Left Branding Section */}
       <div className="login-brand-section">
         <div className="brand-content">

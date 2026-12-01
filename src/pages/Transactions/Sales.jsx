@@ -7,6 +7,7 @@ import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import "./Sales.css";
 import axiosInstance from "../../services/axiosInstance";
+import StoreXLoader from "../../components/StoreXLoader";
 
 const Sales = () => {
   const [products, setProducts] = useState([]);
@@ -35,6 +36,7 @@ const Sales = () => {
   const [imgCurrentPage, setImgCurrentPage] = useState(1);
   const productsPerPage = 6;
   const [isEditing, setIsEditing] = useState(false);
+  const [loader,setLoader] = useState(false)
 
   const getInvoiceNumbers = async () => {
     try {
@@ -270,6 +272,7 @@ const Sales = () => {
     };
 
     try {
+      setLoader(true)
       const result = await updateSalesAPI(editInvoiceId, reqBody);
 
       if (result.status === 200) {
@@ -290,6 +293,9 @@ const Sales = () => {
         error.response?.data?.message ||
         "Error updating invoice"
       );
+    }
+    finally {
+      setLoader(false)
     }
   };
 
@@ -320,6 +326,7 @@ const Sales = () => {
         NetAmount: grandTotal
       };
       try {
+        setLoader(true)
         const addedSalesInvoice = await addSalesAPI(invoiceData)
         if (addedSalesInvoice.status === 201) {
           toast.success("Product added successfully");
@@ -338,6 +345,9 @@ const Sales = () => {
           error.response?.data?.error ||
           "Error adding Invoice"
         );
+      }
+      finally{
+        setLoader(false)
       }
     }
     handleReset();
@@ -388,6 +398,7 @@ const Sales = () => {
 
   const getSalesDetails = async (invoiceNumber) => {
     try {
+      setLoader(true)
       const result = await getSalesByInvoiceNumberAPI(invoiceNumber);
       console.log("result ", result);
 
@@ -420,6 +431,9 @@ const Sales = () => {
         error.response?.data?.message ||
         "Error fetching sales details"
       );
+    }
+    finally{
+      setLoader(false)
     }
   };
 
@@ -530,6 +544,7 @@ const Sales = () => {
 
   return (
     <>
+    {loader && (<StoreXLoader/>)}
       <Navbar />
 
       <div className="sales-container">

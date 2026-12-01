@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import "./Register.css";
 import { toast } from "react-toastify";
 import { registerAPI } from "../../services/allAPIs";
+import StoreXLoader from "../../components/StoreXLoader";
 
 const Register = () => {
     const [showPassword, setShowPassword] = useState(false);
@@ -18,6 +19,7 @@ const Register = () => {
 
     const [errors, setErrors] = useState({});
     const [acceptTerms, setAcceptTerms] = useState(false);
+    const [loader,setLoader] = useState(false)
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -113,6 +115,7 @@ const Register = () => {
             });
 
             try {
+                setLoader(true)
                 const result = await registerAPI({
                     name,
                     email,
@@ -145,11 +148,15 @@ const Register = () => {
                     toast.error("Something Went Wrong !!!");
                 }
             }
+            finally {
+                setLoader(false)
+            }
         }
     };
 
     return (
         <div className="register-page">
+            {loader && (<StoreXLoader/>)}
             <div className="register-container">
 
                 {/* Branding Section */}

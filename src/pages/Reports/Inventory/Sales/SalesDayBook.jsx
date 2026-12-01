@@ -8,6 +8,7 @@ import Navbar from "../../../../components/Navbar";
 import Footer from "../../../../components/Footer";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import StoreXLoader from "../../../../components/StoreXLoader";
 
 const SalesDayBook = () => {
 
@@ -444,6 +445,7 @@ const SalesDayBook = () => {
 
   return (
     <div>
+      {loading && (<StoreXLoader/>)}
       <Navbar />
       <div className="sales-daybook-page">
 
